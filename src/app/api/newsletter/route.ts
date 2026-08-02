@@ -3,16 +3,52 @@ import { NextRequest, NextResponse } from "next/server";
 const BREVO_API_KEY = process.env.BREVO_API_KEY;
 const BREVO_LIST_ID = Number(process.env.BREVO_LIST_ID);
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+const RATE_LIMIT = 5;
+const WINDOW_MS = 60 * 60 * 1000;
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const entry = rateLimitMap.get(ip);
+  if (!entry || now > entry.resetAt) {
+    rateLimitMap.set(ip, { count: 1, resetAt: now + WINDOW_MS });
+    return false;
+  }
+  if (entry.count >= RATE_LIMIT) return true;
+  entry.count++;
+  return false;
+}
+
 export async function POST(req: NextRequest) {
   try {
+    const ip = req.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
+
+    if (isRateLimited(ip)) {
+      return NextResponse.json(
+        { error: "Muitas tentativas. Tente novamente mais tarde." },
+        { status: 429 }
+      );
+    }
+
     const { email, nome } = await req.json();
 
-    if (!email) {
+    if (!email || typeof email !== "string" || !EMAIL_REGEX.test(email)) {
       return NextResponse.json(
-        { error: "E-mail é obrigatório." },
+        { error: "E-mail inválido." },
         { status: 400 }
       );
     }
+
+    if (nome && (typeof nome !== "string" || nome.length > 100)) {
+      return NextResponse.json(
+        { error: "Nome inválido." },
+        { status: 400 }
+      );
+    }
+
+    console.log("Chamando Brevo com listId:", BREVO_LIST_ID, "| chave existe?", !!BREVO_API_KEY);
 
     const response = await fetch("https://api.brevo.com/v3/contacts", {
       method: "POST",
@@ -21,12 +57,15 @@ export async function POST(req: NextRequest) {
         "api-key": BREVO_API_KEY || "",
       },
       body: JSON.stringify({
-        email,
-        attributes: { FIRSTNAME: nome || "" },
+        email: email.trim().toLowerCase(),
+        attributes: { FIRSTNAME: (nome || "").trim() },
         listIds: [BREVO_LIST_ID],
         updateEnabled: true,
       }),
     });
+
+    const responseBody = await response.text();
+    console.log("Status da Brevo:", response.status, "| Resposta:", responseBody);
 
     if (response.status === 201 || response.status === 204) {
       return NextResponse.json(
@@ -48,6 +87,7 @@ export async function POST(req: NextRequest) {
     );
 
   } catch (error) {
+    console.error("Erro interno na API newsletter:", error);
     return NextResponse.json(
       { error: "Erro interno do servidor." },
       { status: 500 }
