@@ -1,0 +1,34 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: #0D1B2A;
+    color: #EDE7D6;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-gold font-semibold px-7 py-3 rounded-md text-sm hover:bg-gold-light transition-colors duration-200 cursor-pointer;
+    color: #0D1B2A;
+  }
+  .btn-outline {
+    @apply bg-transparent border border-gold text-gold font-medium px-7 py-3 rounded-md text-sm transition-colors duration-200 cursor-pointer;
+  }
+  .btn-outline:hover {
+    background-color: #D4AF37;
+    color: #0D1B2A;
+  }
+  .section-label {
+    @apply text-gold text-xs tracking-widest uppercase mb-2 text-center;
+  }
+  .section-title {
+    @apply font-serif text-2xl md:text-3xl text-center mb-10;
+    color: #F5F0E0;
+  }
+}
