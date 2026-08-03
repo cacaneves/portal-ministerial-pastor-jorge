@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 export default function Newsletter() {
-  const [form, setForm] = useState({ nome: "", email: "" });
+  const [form, setForm] = useState({ nome: "", email: "", website: "" });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [mensagem, setMensagem] = useState("");
 
@@ -76,6 +76,23 @@ export default function Newsletter() {
               required
               placeholder="Seu melhor e-mail *"
               className="bg-navy-light border border-gold/20 rounded-md px-4 py-3 text-sm text-cream-light placeholder-cream-muted/30 focus:outline-none focus:border-gold/60 transition-colors"
+            />
+            {/* Honey anti-spam: campo invisível para humanos, visível para bots */}
+            <input
+              type= "text"
+              name = "website"
+              value = {form.website}
+              onChange = {handleChange}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                left: "9999px",
+                width: "1px",
+                height: "1px",
+                opacity: 0,
+              }}
             />
 
             {status === "error" && (

@@ -32,14 +32,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const { email, nome } = await req.json();
+    const { email, nome, website } = await req.json();
+    // Honeypot: campo invisível que só bots preenchem
+    if (website){
+          return NextResponse.json(
+        
+        { message: "Inscrito com sucesso"},
+        { status: 200 }
+      );
+    }
 
     if (!email || typeof email !== "string" || !EMAIL_REGEX.test(email)) {
       return NextResponse.json(
         { error: "E-mail inválido." },
-        { status: 400 }
+        { status: 400}
       );
-    }
+    }  
 
     if (nome && (typeof nome !== "string" || nome.length > 100)) {
       return NextResponse.json(
@@ -50,6 +58,23 @@ export async function POST(req: NextRequest) {
 
     console.log("Chamando Brevo com listId:", BREVO_LIST_ID, "| chave existe?", !!BREVO_API_KEY);
 
+    // const response = await fetch("https://api.brevo.com/v3/contacts", {
+    //   method: "POST",
+    //   headers: {
+    //     "Content-Type": "application/json",
+    //     "api-key": BREVO_API_KEY || "",
+    //   },
+    //   body: JSON.stringify({
+    //     email: email.trim().toLowerCase(),
+    //     attributes: { FIRSTNAME: (nome || "").trim() },
+    //     listIds: [BREVO_LIST_ID],
+    //     updateEnabled: true,
+    //   }),
+    // });
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    
     const response = await fetch("https://api.brevo.com/v3/contacts", {
       method: "POST",
       headers: {
@@ -58,11 +83,13 @@ export async function POST(req: NextRequest) {
       },
       body: JSON.stringify({
         email: email.trim().toLowerCase(),
-        attributes: { FIRSTNAME: (nome || "").trim() },
+        attributes: { FIRSTNAME: (nome || "").trim()},
         listIds: [BREVO_LIST_ID],
         updateEnabled: true,
       }),
-    });
+      signal: controller.signal,
+    })
+    clearTimeout(timeoutId);
 
     const responseBody = await response.text();
     console.log("Status da Brevo:", response.status, "| Resposta:", responseBody);
@@ -87,6 +114,13 @@ export async function POST(req: NextRequest) {
     );
 
   } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
+      console.error("Timeout na chamada à Brevo");
+      return NextResponse.json(
+        { error: "Tempo esgotado. Tente novamente."},
+        { status: 504}
+      );
+    }
     console.error("Erro interno na API newsletter:", error);
     return NextResponse.json(
       { error: "Erro interno do servidor." },
