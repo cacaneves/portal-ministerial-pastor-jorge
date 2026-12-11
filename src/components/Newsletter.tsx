@@ -27,7 +27,7 @@ export default function Newsletter() {
       if (res.ok) {
         setStatus("success");
         setMensagem("Inscrição realizada com sucesso! Em breve você receberá nossas novidades. 🙏");
-        setForm({ nome: "", email: "" });
+        setForm({ nome: "", email: "", website: "" });
       } else {
         setStatus("error");
         setMensagem(data.error || "Erro ao inscrever. Tente novamente.");
