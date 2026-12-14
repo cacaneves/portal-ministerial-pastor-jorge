@@ -4,7 +4,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Agenda de Eventos | Portal Ministerial",
+  title: "Agenda de Eventos",
   description:
     "Confira os próximos seminários, palestras, conferências e estudos bíblicos. Acompanhe o calendário ministerial.",
 };

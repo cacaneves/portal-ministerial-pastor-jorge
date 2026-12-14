@@ -4,7 +4,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Política de Privacidade | Portal Ministerial",
+  title: "Política de Privacidade",
   description: "Política de privacidade e proteção de dados do Portal Ministerial do Pastor Jorge Soares.",
 };
 

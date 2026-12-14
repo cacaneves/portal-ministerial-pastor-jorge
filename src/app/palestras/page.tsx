@@ -4,7 +4,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Palestras | Portal Ministerial",
+  title: "Palestras",
   description:
     "Conheça as palestras e seminários ministeriais disponíveis para sua igreja ou evento. Temas bíblicos, hebraico e liderança cristã.",
 };

@@ -46,7 +46,6 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "pt_BR",
-    url: baseUrl,
     siteName: "Portal Ministerial",
     title: "Portal Ministerial | Hebraico Bíblico, Palestras e Estudos",
     description:
@@ -68,7 +67,7 @@ export const metadata: Metadata = {
     images: ["/og-image.jpg"],
   },
   alternates: {
-    canonical: baseUrl,
+    canonical: "./",
   },
 };
 

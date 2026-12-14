@@ -4,7 +4,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Vídeos | Portal Ministerial",
+  title: "Vídeos",
   description:
     "Assista às aulas e ensinamentos do Pastor Jorge Soares sobre hebraico bíblico, raízes da fé cristã e estudos bíblicos.",
 };

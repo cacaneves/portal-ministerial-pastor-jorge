@@ -4,7 +4,7 @@ import WhatsAppButton from "@/components/WhatsAppButton";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Ensino de Hebraico | Portal Ministerial",
+  title: "Ensino de Hebraico",
   description: "Aprenda hebraico bíblico, grego koinê e aprofunde sua compreensão das Escrituras com o Pastor Jorge Soares.",
 };
 
