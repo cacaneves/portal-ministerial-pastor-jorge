@@ -3,6 +3,10 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import Newsletter from "@/components/Newsletter";
+import { proximosEventos } from "@/data/eventos";
+
+// Atualiza a página a cada hora, para eventos passados saírem sozinhos
+export const revalidate = 3600;
 const services = [
   {
     icon: "🎤",
@@ -24,37 +28,6 @@ const services = [
   },
 ];
 
-const events = [
-  {
-    day: "12",
-    month: "Jul",
-    title: "Seminário de Hebraico Bíblico",
-    location: "Igreja Batista Central — São Paulo",
-    type: "presencial",
-  },
-  {
-    day: "19",
-    month: "Jul",
-    title: "Palestra: As Raízes da Fé",
-    location: "Centro Cristão — Rio de Janeiro",
-    type: "presencial",
-  },
-  {
-    day: "02",
-    month: "Ago",
-    title: "Conferência de Líderes Cristãos",
-    location: "Auditório Betel — Belo Horizonte",
-    type: "presencial",
-  },
-  {
-    day: "15",
-    month: "Ago",
-    title: "Estudo Bíblico: Torah e Evangelhos",
-    location: "Online — via Zoom",
-    type: "online",
-  },
-];
-
 const audience = [
   { icon: "⛪", label: "Pastores" },
   { icon: "👑", label: "Líderes Cristãos" },
@@ -64,6 +37,8 @@ const audience = [
 ];
 
 export default function Home() {
+  const events = proximosEventos(4);
+
   return (
     <>
       <Navbar />
@@ -148,14 +123,20 @@ export default function Home() {
             <h2 className="section-title">Próximos Eventos</h2>
 
             <div className="grid md:grid-cols-2 gap-4">
+              {events.length === 0 && (
+                <p className="md:col-span-2 text-center text-sm text-cream-muted/70 py-6">
+                  Novos eventos em breve. Acompanhe a agenda ou fale com o Pastor Jorge.
+                </p>
+              )}
               {events.map((e) => (
                 <div
-                  key={e.title}
+                  key={e.title + e.date}
                   className="bg-navy-light border-l-4 border-gold rounded-r-xl p-5 flex gap-5 items-start hover:bg-navy-medium transition-colors"
                 >
                   <div className="text-center min-w-[48px]">
                     <p className="font-serif text-3xl font-bold text-gold leading-none">{e.day}</p>
                     <p className="text-xs uppercase tracking-wider text-cream-muted/60 mt-1">{e.month}</p>
+                    <p className="text-[10px] text-cream-muted/40">{e.year}</p>
                   </div>
                   <div>
                     <p className="text-cream-light text-sm font-medium mb-1">{e.title}</p>

@@ -2,123 +2,16 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import type { Metadata } from "next";
+import { proximosEventos, type Evento } from "@/data/eventos";
+
+// Atualiza a página a cada hora, para eventos passados saírem sozinhos
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: "Agenda de Eventos",
   description:
     "Confira os próximos seminários, palestras, conferências e estudos bíblicos. Acompanhe o calendário ministerial.",
 };
-
-type Evento = {
-  day: string;
-  month: string;
-  year: string;
-  title: string;
-  location: string;
-  type: "presencial" | "online";
-  category: "palestra" | "seminario" | "estudo" | "conferencia";
-  description: string;
-  time: string;
-};
-
-const eventos: Evento[] = [
-  {
-    day: "12",
-    month: "Jul",
-    year: "2026",
-    title: "Seminário de Hebraico Bíblico",
-    location: "Igreja Batista Central — São Paulo, SP",
-    type: "presencial",
-    category: "seminario",
-    description:
-      "Um dia inteiro mergulhado nas raízes do hebraico bíblico. Aprenda a ler, compreender e aplicar o idioma original do Antigo Testamento.",
-    time: "09h00 às 18h00",
-  },
-  {
-    day: "19",
-    month: "Jul",
-    year: "2026",
-    title: "Palestra: As Raízes da Fé",
-    location: "Centro Cristão — Rio de Janeiro, RJ",
-    type: "presencial",
-    category: "palestra",
-    description:
-      "Uma palestra profunda sobre as origens hebraicas da fé cristã e como esse entendimento transforma nossa leitura das Escrituras.",
-    time: "19h00 às 21h30",
-  },
-  {
-    day: "26",
-    month: "Jul",
-    year: "2026",
-    title: "Estudo Bíblico Online: Shemá Israel",
-    location: "Online — via Zoom",
-    type: "online",
-    category: "estudo",
-    description:
-      "Estudo detalhado sobre o Shemá Israel (Deuteronômio 6:4), a declaração central da fé hebraica e sua influência no Novo Testamento.",
-    time: "20h00 às 22h00",
-  },
-  {
-    day: "02",
-    month: "Ago",
-    year: "2026",
-    title: "Conferência de Líderes Cristãos",
-    location: "Auditório Betel — Belo Horizonte, MG",
-    type: "presencial",
-    category: "conferencia",
-    description:
-      "Conferência voltada para pastores e líderes cristãos com foco no ensino das raízes hebraicas e sua aplicação no ministério.",
-    time: "08h00 às 20h00",
-  },
-  {
-    day: "09",
-    month: "Ago",
-    year: "2026",
-    title: "Palestra: Torah e Evangelhos",
-    location: "Igreja Presbiteriana — Curitiba, PR",
-    type: "presencial",
-    category: "palestra",
-    description:
-      "Como a Torah ilumina os Evangelhos? Uma jornada pela continuidade entre o Antigo e o Novo Testamento.",
-    time: "19h30 às 21h30",
-  },
-  {
-    day: "15",
-    month: "Ago",
-    year: "2026",
-    title: "Estudo Bíblico: Torah e Evangelhos",
-    location: "Online — via Zoom",
-    type: "online",
-    category: "estudo",
-    description:
-      "Estudo aprofundado sobre a relação entre a Torah e os Evangelhos, com análise textual em hebraico e grego.",
-    time: "20h00 às 22h00",
-  },
-  {
-    day: "22",
-    month: "Ago",
-    year: "2026",
-    title: "Seminário: Festas Bíblicas de Israel",
-    location: "Centro Cristão — Brasília, DF",
-    type: "presencial",
-    category: "seminario",
-    description:
-      "As festas bíblicas de Israel e seu cumprimento profético em Cristo. Um olhar hebraico sobre o calendário sagrado.",
-    time: "09h00 às 17h00",
-  },
-  {
-    day: "05",
-    month: "Set",
-    year: "2026",
-    title: "Conferência Nacional de Hebraico Bíblico",
-    location: "Centro de Convenções — São Paulo, SP",
-    type: "presencial",
-    category: "conferencia",
-    description:
-      "O maior evento anual do ministério. Dois dias de ensinamentos, adoração e imersão nas raízes hebraicas da fé cristã.",
-    time: "08h00 às 20h00",
-  },
-];
 
 const categoryColors: Record<Evento["category"], string> = {
   palestra: "bg-blue-900/40 text-blue-300 border-blue-700/40",
@@ -135,6 +28,8 @@ const categoryLabels: Record<Evento["category"], string> = {
 };
 
 export default function AgendaPage() {
+  const eventos = proximosEventos();
+
   return (
     <>
       <Navbar />
@@ -175,6 +70,17 @@ export default function AgendaPage() {
         {/* EVENTOS */}
         <section className="bg-navy py-16 px-6">
           <div className="max-w-5xl mx-auto flex flex-col gap-6">
+            {eventos.length === 0 && (
+              <div className="bg-navy-light border border-gold/15 rounded-xl p-10 text-center">
+                <p className="font-serif text-xl text-cream-light mb-2">
+                  Novos eventos em breve
+                </p>
+                <p className="text-sm text-cream-muted/70 leading-relaxed max-w-md mx-auto">
+                  No momento não há eventos agendados. Quer levar uma palestra ou
+                  seminário para a sua igreja? Fale com o Pastor Jorge.
+                </p>
+              </div>
+            )}
             {eventos.map((evento) => (
               <div
                 key={evento.title + evento.day}
@@ -227,7 +133,7 @@ export default function AgendaPage() {
                   <div className="flex items-center justify-center px-6 py-5 border-t md:border-t-0 md:border-l border-gold/15">
                     <a
                       href={`https://wa.me/5521986345177?text=${encodeURIComponent(
-                        `Olá! Tenho interesse no evento "${evento.title}" no dia ${evento.day}/${evento.month}. Poderia me dar mais informações?`
+                        `Olá! Tenho interesse no evento "${evento.title}" no dia ${evento.day}/${evento.month}/${evento.year}. Poderia me dar mais informações?`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
