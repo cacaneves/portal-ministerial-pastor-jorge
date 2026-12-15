@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
+import { redes } from "@/data/redes";
 
 const playfair = Playfair_Display({
   subsets: ["latin"],
@@ -89,7 +90,7 @@ const schemaOrg = {
         "addressRegion": "RJ",
         "addressCountry": "BR",
       },
-      "sameAs": [],
+      "sameAs": redes.map((r) => r.url),
     },
     {
       "@type": "Organization",

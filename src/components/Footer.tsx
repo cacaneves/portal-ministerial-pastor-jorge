@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redes } from "@/data/redes";
 
 export default function Footer() {
   return (
@@ -40,11 +41,21 @@ export default function Footer() {
           <ul className="flex flex-col gap-3 text-sm text-cream-muted">
             <li>📱 WhatsApp: (21) 98634-5177</li>
             <li>✉️ yorgius@gmail.com</li>
-            <li className="flex gap-3 mt-2">
-              <a href="#" className="hover:text-gold transition-colors">Instagram</a>
-              <a href="#" className="hover:text-gold transition-colors">YouTube</a>
-              <a href="#" className="hover:text-gold transition-colors">Facebook</a>
-            </li>
+            {redes.length > 0 && (
+              <li className="flex gap-3 mt-2">
+                {redes.map((r) => (
+                  <a
+                    key={r.nome}
+                    href={r.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-gold transition-colors"
+                  >
+                    {r.nome}
+                  </a>
+                ))}
+              </li>
+            )}
           </ul>
         </div>
       </div>
